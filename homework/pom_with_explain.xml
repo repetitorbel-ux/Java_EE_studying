@@ -1,0 +1,160 @@
+<!--
+  XML-декларация.   Она говорит, что файл написан в формате XML и использует кодировку UTF-8.
+-->
+<?xml version="1.0" encoding="UTF-8"?>
+
+  <!-- Корневой элемент любого Maven POM-файла.
+    xmlns и schemaLocation подсказывают инструментам, какой формат POM используется. -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <!-- Версия модели POM. В современных Maven-проектах обычно используется 4.0.0. -->
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- groupId обозначает группу, организацию или пространство имен проекта. -->
+  <groupId>by.study</groupId>
+
+  <!-- artifactId - имя проекта или артефакта. -->
+  <artifactId>homework</artifactId>
+
+  <!-- version - версия сборки. SNAPSHOT означает, что проект еще в разработке. -->
+  <version>1.0-SNAPSHOT</version>
+
+  <!-- packaging говорит Maven, что производит этот проект.
+    pom означает, что это родительский/агрегирующий проект, а не обычный jar-модуль. -->
+  <packaging>pom</packaging>
+
+  <!-- modules перечисляет дочерние Maven-модули этого родительского проекта.
+    При запуске Maven из родительской папки эти модули могут собираться вместе. -->
+  <modules>
+     <!-- Дочерний модуль в папке api. -->
+     <module>api</module>
+
+     <!-- Дочерний модуль в папке core. -->
+     <module>core</module>
+  </modules>
+
+  <!-- Читаемое имя проекта. Обычно полезно для отчетов и документации. -->
+  <name>homework</name>
+
+  <!-- URL сайта проекта. Это значение из шаблона, в реальном проекте его можно изменить или удалить. 
+    Он больше нужен для метаданных, документации, отчетов и Maven site. В учебном проекте можно оставить 
+    как пример; заменить на ссылку на GitHub-репозиторий; удалить-->
+  <url>https://github.com/repetitorbel-ux/Java_EE_studying</url>
+
+  <!-- properties хранит переиспользуемые настройки проекта. Другие части POM и плагины могут брать значения отсюда -->
+  <properties>
+    <!-- Кодировка исходных файлов. UTF-8 - хороший стандартный выбор для Java-проектов. -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Версия Java, которую использует compiler plugin. -->
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
+
+  <!-- dependencyManagement сам по себе не добавляет зависимости в проект. Он централизует версии и настройки, чтобы дочерние модули использовали одинаковые версии -->
+  <dependencyManagement>
+    <dependencies>
+      <!--
+        JUnit BOM управляет совместимыми версиями зависимостей JUnit. BOM означает Bill of Materials - набор согласованных версий -->
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>5.11.0</version>
+
+        <!-- type pom означает, что эта зависимость является POM-файлом, а не обычной jar-библиотекой. -->
+        <type>pom</type>
+
+        <!-- import означает, что Maven импортирует версии из этого BOM в dependencyManagement. -->
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <!-- dependencies - библиотеки, доступные проекту. В родительском POM такие зависимости могут наследоваться дочерними модулями. 
+  <!! scope у зависимости показывает, где именно Maven будет использовать эту библиотеку:
+    в основном коде, только в тестах, во время запуска или в специальных случаях -->
+  <dependencies>
+
+    <!-- JUnit Jupiter API используется для написания тестов на JUnit 5. -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+
+      <!-- test означает, что зависимость доступна только для тестового кода. -->
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Поддержка параметризованных тестов JUnit. Тоже используется только в тестах. -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
+
+      <!-- Здесь scope test: библиотека нужна только для тестов, не для основного кода. -->
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <!-- build содержит настройки процесса сборки и Maven-плагинов. -->
+  <build>
+    <!-- pluginManagement фиксирует версии плагинов и общую конфигурацию. Сам по себе он не обязательно запускает плагины. 
+      Дочерние модули могут наследовать эти версии, а не полагаться на значения Maven по умолчанию -->
+    <pluginManagement>
+      <plugins>
+        <!-- Плагин для mvn clean: удаляет старый результат сборки, например target. -->
+        <plugin>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+
+        <!-- Плагин копирует ресурсы из src/main/resources и src/test/resources. -->
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+
+        <!-- Плагин компилирует Java-код. Используется при mvn compile. -->
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+
+        <!-- Плагин запускает тесты во время mvn test. -->
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.3.0</version>
+        </plugin>
+
+        <!-- Плагин создает jar-файлы во время mvn package для jar-модулей. -->
+        <plugin>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+        </plugin>
+
+        <!-- Плагин устанавливает собранные артефакты в локальный репозиторий .m2/repository. -->
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+
+        <!-- Плагин отправляет артефакты в удаленный Maven-репозиторий. -->
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+
+        <!-- Плагин для site lifecycle: генерирует сайт с документацией проекта. -->
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>3.12.1</version>
+        </plugin>
+
+        <!-- Плагин генерирует информационные отчеты проекта для Maven site. -->
+        <plugin>
+          <artifactId>maven-project-info-reports-plugin</artifactId>
+          <version>3.6.1</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>
